@@ -1,6 +1,8 @@
 name: Build APK
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
@@ -40,6 +42,7 @@ jobs:
           s = s.replace('<application', perm + '<application', 1)
           open(p, 'w').write(s)
           EOF
+
       - name: Make 1 second alarm sound
         run: |
           mkdir -p android/app/src/main/res/raw
@@ -58,6 +61,7 @@ jobs:
           w.setnchannels(1); w.setsampwidth(2); w.setframerate(rate)
           w.writeframes(bytes(frames)); w.close()
           EOF
+
       - name: Make arrow app icon from code
         run: |
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
@@ -135,6 +139,221 @@ jobs:
               write_png(RES + '/mipmap-' + d + '/ic_launcher.png', s, raw)
               write_png(RES + '/mipmap-' + d + '/ic_launcher_round.png', s, raw)
           EOF
+
+      - name: Add KR native lock code
+        run: |
+          D=android/app/src/main/java/com/kr/creatorstudio
+          X=android/app/src/main/res/xml
+          mkdir -p $D $X
+          cat > $D/MainActivity.java <<'EOF'
+          package com.kr.creatorstudio;
+
+          import android.content.Intent;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  getBridge().getWebView().addJavascriptInterface(new KRBridge(this), "KRNative");
+                  handleIntent(getIntent());
+              }
+
+              @Override
+              public void onNewIntent(Intent intent) {
+                  super.onNewIntent(intent);
+                  setIntent(intent);
+                  handleIntent(intent);
+              }
+
+              private void handleIntent(Intent intent) {
+                  if (intent == null) return;
+                  final String pkg = intent.getStringExtra("krLockPkg");
+                  if (pkg == null) return;
+                  getBridge().getWebView().postDelayed(new Runnable() {
+                      public void run() {
+                          getBridge().getWebView().evaluateJavascript("if(window.krOpen)krOpen('" + pkg + "');", null);
+                      }
+                  }, 2000);
+              }
+          }
+          EOF
+          cat > $D/KRBridge.java <<'EOF'
+          package com.kr.creatorstudio;
+
+          import android.app.Activity;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.provider.Settings;
+          import android.webkit.JavascriptInterface;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.util.HashSet;
+          import java.util.List;
+          import java.util.Set;
+
+          public class KRBridge {
+              private final Activity act;
+
+              public KRBridge(Activity a) { act = a; }
+
+              @JavascriptInterface
+              public String getApps() {
+                  try {
+                      PackageManager pm = act.getPackageManager();
+                      Intent main = new Intent(Intent.ACTION_MAIN);
+                      main.addCategory(Intent.CATEGORY_LAUNCHER);
+                      List<ResolveInfo> list = pm.queryIntentActivities(main, 0);
+                      JSONArray arr = new JSONArray();
+                      Set<String> seen = new HashSet<>();
+                      for (ResolveInfo ri : list) {
+                          String pkg = ri.activityInfo.packageName;
+                          if (pkg.equals(act.getPackageName()) || seen.contains(pkg)) continue;
+                          seen.add(pkg);
+                          JSONObject o = new JSONObject();
+                          o.put("pkg", pkg);
+                          o.put("label", String.valueOf(ri.loadLabel(pm)));
+                          arr.put(o);
+                      }
+                      return arr.toString();
+                  } catch (Exception e) {
+                      return "[]";
+                  }
+              }
+
+              @JavascriptInterface
+              public void setLock(String pkg, String on) {
+                  SharedPreferences p = act.getSharedPreferences("kr", Context.MODE_PRIVATE);
+                  Set<String> s = new HashSet<>(p.getStringSet("locks", new HashSet<String>()));
+                  if ("1".equals(on)) s.add(pkg); else s.remove(pkg);
+                  p.edit().putStringSet("locks", s).apply();
+              }
+
+              @JavascriptInterface
+              public void unlock(String pkg, int minutes) {
+                  SharedPreferences p = act.getSharedPreferences("kr", Context.MODE_PRIVATE);
+                  p.edit().putLong("until_" + pkg, System.currentTimeMillis() + minutes * 60000L).apply();
+                  Intent i = act.getPackageManager().getLaunchIntentForPackage(pkg);
+                  if (i != null) {
+                      i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                      act.startActivity(i);
+                  }
+                  KRAccess.scheduleExpiry(pkg, minutes);
+              }
+
+              @JavascriptInterface
+              public void goHome() {
+                  Intent h = new Intent(Intent.ACTION_MAIN);
+                  h.addCategory(Intent.CATEGORY_HOME);
+                  h.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  act.startActivity(h);
+              }
+
+              @JavascriptInterface
+              public boolean isAccessOn() {
+                  String en = Settings.Secure.getString(act.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+                  return en != null && en.contains(act.getPackageName() + "/" + KRAccess.class.getName());
+              }
+
+              @JavascriptInterface
+              public void openAccessSettings() {
+                  Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                  act.startActivity(i);
+              }
+          }
+          EOF
+          cat > $D/KRAccess.java <<'EOF'
+          package com.kr.creatorstudio;
+
+          import android.accessibilityservice.AccessibilityService;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.view.accessibility.AccessibilityEvent;
+          import java.util.HashSet;
+          import java.util.Set;
+
+          public class KRAccess extends AccessibilityService {
+              static KRAccess inst = null;
+              private static final Handler H = new Handler(Looper.getMainLooper());
+              String lastPkg = "";
+              private long lastLaunch = 0;
+
+              @Override
+              protected void onServiceConnected() { inst = this; }
+
+              @Override
+              public void onDestroy() {
+                  if (inst == this) inst = null;
+                  super.onDestroy();
+              }
+
+              @Override
+              public void onAccessibilityEvent(AccessibilityEvent e) {
+                  if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
+                  CharSequence cs = e.getPackageName();
+                  if (cs == null) return;
+                  String pkg = cs.toString();
+                  if (pkg.equals(getPackageName())) return;
+                  SharedPreferences p = getSharedPreferences("kr", Context.MODE_PRIVATE);
+                  Set<String> locks = p.getStringSet("locks", new HashSet<String>());
+                  if (!locks.contains(pkg)) return;
+                  long until = p.getLong("until_" + pkg, 0);
+                  if (System.currentTimeMillis() < until) {
+                      lastPkg = pkg;
+                      return;
+                  }
+                  if (pkg.equals(lastPkg) && System.currentTimeMillis() - lastLaunch < 1500) return;
+                  lastPkg = pkg;
+                  lastLaunch = System.currentTimeMillis();
+                  Intent i = new Intent(this, MainActivity.class);
+                  i.putExtra("krLockPkg", pkg);
+                  i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                  startActivity(i);
+              }
+
+              @Override
+              public void onInterrupt() {}
+
+              /* timer khatam: agar wahi app abhi khuli hai, to home par bhej do */
+              public static void scheduleExpiry(String pkg, int minutes) {
+                  H.postDelayed(new Runnable() {
+                      public void run() {
+                          KRAccess s = inst;
+                          if (s != null && pkg.equals(s.lastPkg)) {
+                              s.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME);
+                          }
+                      }
+                  }, minutes * 60000L);
+              }
+          }
+          EOF
+          cat > $X/kr_access.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+              android:accessibilityEventTypes="typeWindowStateChanged"
+              android:accessibilityFeedbackType="feedbackGeneric"
+              android:notificationTimeout="100"
+              android:canRetrieveWindowContent="false"
+              android:description="KR Lock: lock wali apps khulne par quiz dikhata hai" />
+          EOF
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p).read()
+          if 'KRAccess' not in s:
+              svc = '<service android:name=".KRAccess" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" android:exported="true"><intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter><meta-data android:name="android.accessibilityservice" android:resource="@xml/kr_access"/></service>'
+              s = s.replace('</application>', svc + '</application>', 1)
+          if 'QUERY_ALL_PACKAGES' not in s:
+              s = s.replace('<application', '<uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/><application', 1)
+          open(p, 'w').write(s)
+          PY
 
       - name: Build APK
         run: |
