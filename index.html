@@ -56,15 +56,17 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;background:#05070a;border-top:1px solid var(--line)}
 .nav button{flex:1;width:auto;margin:0;border-radius:0;background:none;color:var(--mut);box-shadow:none;padding:12px 0 14px;font-size:10px;font-weight:600}
 .nav button.on{color:var(--accent);text-shadow:0 0 10px var(--accent)}
-.approw{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(212,175,55,.2)}
-.approw .nm{flex:1;min-width:0;font-size:15px;word-break:break-word}
+.approw{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(212,175,55,.2)}
+.aicon{width:48px;height:48px;border-radius:14px;overflow:hidden;flex:0 0 48px;display:flex;align-items:center;justify-content:center;background:#0b0f14;border:1px solid var(--line);color:var(--accent);font-weight:800}
+.aicon img{width:100%;height:100%;object-fit:cover;display:block}
+.approw .sp{flex:1}
 .approw button{width:auto;margin:0;padding:9px 14px}
 #toast{position:fixed;top:18px;left:50%;z-index:180;transform:translateX(-50%) translateY(-20px);background:var(--card);border:1px solid var(--line);color:var(--accent);padding:12px 18px;border-radius:16px;font-size:14px;opacity:0;transition:all .3s;pointer-events:none;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #intro{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1c1505,#000 72%);transition:opacity .8s ease}
 .wel{font-family:Georgia,serif;font-size:42px;letter-spacing:6px;color:var(--accent);text-shadow:0 0 18px rgba(243,215,122,.6);animation:welIn 2.4s ease forwards;opacity:0}
 @keyframes welIn{0%{opacity:0;letter-spacing:16px;transform:scale(.92)}100%{opacity:1;letter-spacing:6px;transform:scale(1)}}
-#setup,#krLock{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1c1505,#000 75%)}
+#setup,#krLock,#perm{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1c1505,#000 75%)}
 .sbox,.qbox{width:100%;max-width:370px;text-align:center}
 .sbox h1{font-family:Georgia,serif;font-weight:400;font-size:30px;letter-spacing:2px;color:var(--accent);margin:0 0 6px}
 .sbox input{font-family:Georgia,serif;font-size:20px;text-align:center}
@@ -91,6 +93,17 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
 <body>
 
 <div id="intro"><div class="wel">WELCOME</div></div>
+
+<div id="perm">
+  <div class="sbox">
+    <h1>Permission chahiye</h1>
+    <div class="st">KR Lock ke liye Accessibility permission ON karni hogi. Iske bina YouTube jaisi apps par quiz nahi aayega.</div>
+    <button id="permOpen">Accessibility kholo</button>
+    <button id="permCheck" class="ghost">Maine ON kar di, check karo</button>
+    <button id="permSkip" class="ghost">Abhi nahi, baad mein</button>
+    <div id="permMsg" class="st"></div>
+  </div>
+</div>
 
 <div id="setup">
   <div class="sbox">
@@ -345,7 +358,7 @@ document.addEventListener('click',function(ev){
 /* ---------- toast ---------- */
 var toastT=null;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
-function overlayOpen(){return $('intro').style.display==='flex'||$('setup').style.display==='flex'||$('krLock').style.display==='flex'||$('lock').style.display==='flex'}
+function overlayOpen(){return $('intro').style.display==='flex'||$('setup').style.display==='flex'||$('krLock').style.display==='flex'||$('lock').style.display==='flex'||$('perm').style.display==='flex'}
 
 /* ---------- design (theme) ---------- */
 var PARTS=[['bg1','Background upar'],['bg2','Background neeche'],['line','Card ki gumti line'],['accent','Title aur highlight'],['btn1','Button gehra'],['btn2','Button chamkeela'],['dp1','DP ring 1'],['dp2','DP ring 2'],['dp3','DP ring 3'],['dp4','DP ring 4'],['sqG','Goal box'],['sqL','Like box'],['sqS','Subscriber box'],['sqP','Content plan box'],['tick','Tick (green/blue)']];
@@ -358,6 +371,23 @@ function tickToggle(){
   setPart('tick',n);playGoal();toast(n==='#3b82f6'?'Tick blue':'Tick green');
 }
 $('tickB').onclick=tickToggle;
+
+/* ---------- Accessibility permission (shuru mein mangega) ---------- */
+function hasKR(){return !!(window.KRNative&&KRNative.isAccessOn)}
+function needPerm(){return hasKR()&&!KRNative.isAccessOn()}
+function showPerm(){$('perm').style.display='flex'}
+function hidePerm(){$('perm').style.display='none'}
+$('permOpen').onclick=function(){try{KRNative.openAccessSettings()}catch(e){}};
+$('permCheck').onclick=function(){
+  if(!needPerm()){hidePerm();gate()}
+  else{$('permMsg').textContent='Abhi ON nahi hai. Settings mein KR Creator Studio ko ON karo.'}
+};
+$('permSkip').onclick=function(){hidePerm();gate()};
+function afterPerm(){if(needPerm()){showPerm();return}gate()}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden)return;
+  if($('perm').style.display==='flex'&&!needPerm()){hidePerm();gate()}
+});
 
 /* ---------- KR LOCK flow (Android isi ko call karega) ---------- */
 var KR={pkg:''};
@@ -451,9 +481,9 @@ function boot(){
   if(!localStorage.getItem('introSeen')){
     localStorage.setItem('introSeen','1');
     playWelcome();
-    setTimeout(function(){$('intro').style.opacity='0';setTimeout(function(){$('intro').style.display='none';ready=true;gate()},800)},2800);
+    setTimeout(function(){$('intro').style.opacity='0';setTimeout(function(){$('intro').style.display='none';ready=true;afterPerm()},800)},2800);
   }else{
-    $('intro').style.display='none';ready=true;gate();
+    $('intro').style.display='none';ready=true;afterPerm();
   }
 }
 $('sGo').onclick=function(){
@@ -461,7 +491,7 @@ $('sGo').onclick=function(){
   if(!n){toast('Pehle naam likho');return}
   var s=loadSet();s.name=n;s.start=$('sStart').value||'dash';setO('settings',s);
   $('setup').style.display='none';
-  applyName();show(s.start,0);gate();
+  applyName();show(s.start,0);afterPerm();
 };
 
 /* ---------- tabs ---------- */
@@ -776,7 +806,7 @@ function openSet(k){
 function closeSet(){$('setDetail').style.display='none';$('setGrid').style.display='grid'}
 $('setBack').onclick=function(){closeSet();drawSetGrid()};
 
-/* ---------- App Lock (list Android part se aayegi) ---------- */
+/* ---------- App Lock (list Android part se aayegi, sirf icon dikhega) ---------- */
 function getApps(){
   try{
     if(window.KRNative&&KRNative.getApps){
@@ -805,13 +835,16 @@ function drawAppLock(){
   }
   apps.forEach(function(a){
     var r=document.createElement('div');r.className='approw';
-    var nm=document.createElement('div');nm.className='nm';nm.textContent=a.label||a.pkg;
+    var ic=document.createElement('div');ic.className='aicon';
+    if(a.icon){var im=document.createElement('img');im.src='data:image/png;base64,'+a.icon;ic.appendChild(im)}
+    else{ic.textContent=(a.label||'?').charAt(0).toUpperCase()}
+    var sp=document.createElement('div');sp.className='sp';
     var b=document.createElement('button');
     var on=lockOn(a.pkg);
     b.className=on?'lockon':'lockoff';
     b.textContent=on?'🔒 Lock ON':'🔓 Lock OFF';
     b.onclick=function(){toggleLock(a.pkg)};
-    r.appendChild(nm);r.appendChild(b);box.appendChild(r);
+    r.appendChild(ic);r.appendChild(sp);r.appendChild(b);box.appendChild(r);
   });
 }
 
@@ -842,7 +875,7 @@ var SETP={
     $('sndSave').onclick=function(){var x=loadSet();x.snd=$('sndOn').value;setO('settings',x);toast('Sound save ho gaya');playOk()};
   },
   applock:function(b){
-    b.innerHTML='<div class="glass"><div class="st">Jis app par lock ON hoga, wo khulne par pehle KR ka sawal aayega: kaam ke liye ya time pass. Aage ka flow usi ke hisaab se chalega.</div><div id="appBox"></div></div>';
+    b.innerHTML='<div class="glass"><div class="st">Jis app par lock ON hoga, wo khulne par pehle KR ka sawal aayega: kaam ke liye ya time pass.</div><div id="appBox"></div></div>';
     drawAppLock();
   },
   pin:function(b){
@@ -950,4 +983,4 @@ show('dash',0);
 boot();
 </script>
 </body>
-  </html>
+      </html>
