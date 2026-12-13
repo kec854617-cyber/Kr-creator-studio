@@ -14,10 +14,8 @@ h3{color:var(--accent);font-size:12px;letter-spacing:1.4px;text-transform:upperc
 .glass,.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.6)}
 input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px;background:#0b0f14;color:var(--txt);border:1px solid var(--line);outline:none}
 input[type=checkbox]{width:auto;margin:0}
-textarea{height:100px;font-size:14px}
 button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:16px;font-size:15px;font-weight:700;color:#0a0a0a;background:linear-gradient(180deg,var(--btn2),var(--btn1));box-shadow:0 6px 0 #5a4212,0 12px 20px rgba(0,0,0,.5);transition:transform .08s}
 button:active{transform:translateY(4px)}
-button:disabled{opacity:.5}
 button.ghost{background:var(--card);color:var(--accent);border:1.5px solid var(--line);box-shadow:0 5px 0 rgba(0,0,0,.7)}
 button.del{background:linear-gradient(180deg,#fecaca,#dc2626);color:#2a0606;box-shadow:0 6px 0 #7f1d1d}
 button.lockon{background:linear-gradient(180deg,#fecaca,#dc2626);color:#2a0606;box-shadow:0 6px 0 #7f1d1d}
@@ -66,13 +64,12 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
 #intro{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1c1505,#000 72%);transition:opacity .8s ease}
 .wel{font-family:Georgia,serif;font-size:42px;letter-spacing:6px;color:var(--accent);text-shadow:0 0 18px rgba(243,215,122,.6);animation:welIn 2.4s ease forwards;opacity:0}
 @keyframes welIn{0%{opacity:0;letter-spacing:16px;transform:scale(.92)}100%{opacity:1;letter-spacing:6px;transform:scale(1)}}
-#setup,#quiz{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1c1505,#000 75%)}
+#setup,#krLock{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1c1505,#000 75%)}
 .sbox,.qbox{width:100%;max-width:370px;text-align:center}
 .sbox h1{font-family:Georgia,serif;font-weight:400;font-size:30px;letter-spacing:2px;color:var(--accent);margin:0 0 6px}
 .sbox input{font-family:Georgia,serif;font-size:20px;text-align:center}
 .qtop{font-family:Georgia,serif;font-size:14px;letter-spacing:4px;color:var(--accent)}
-.qprog{letter-spacing:2px;color:var(--mut);font-size:13px;margin:8px 0}
-.qq{font-size:20px;color:#fff;margin:14px 0 16px;line-height:1.4;min-height:60px}
+.qq{font-size:20px;color:#fff;margin:16px 0 18px;line-height:1.4;min-height:60px}
 .qmsg{min-height:20px;color:#fca5a5;font-size:13px;margin:6px 0}
 #lock{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:24px;background:#030305}
 .lbox{width:100%;max-width:340px;text-align:center}
@@ -110,13 +107,12 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
   </div>
 </div>
 
-<div id="quiz">
+<div id="krLock">
   <div class="qbox">
     <div class="qtop">KR LOCK</div>
-    <div class="qprog" id="qProg"></div>
-    <div class="qq" id="qQ"></div>
-    <div id="qOpts"></div>
-    <div class="qmsg" id="qMsg"></div>
+    <div class="qq" id="krQ"></div>
+    <div id="krOpts"></div>
+    <div class="qmsg" id="krMsg"></div>
   </div>
 </div>
 
@@ -298,10 +294,8 @@ function getO(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(
 function setO(k,o){localStorage.setItem(k,JSON.stringify(o))}
 function loadSet(){return getO('settings')}
 function vib(p){if(navigator.vibrate)navigator.vibrate(p)}
-function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=b[i];b[i]=b[j];b[j]=t}return b}
 function sortDesc(x,y){return x.date<y.date?1:-1}
 function sndOn(){return loadSet().snd!=='off'}
-function needCount(){var n=parseInt(loadSet().need,10);return n>0?n:7}
 var KEYS=['goals','subs','likes','plan','rem','routine','rlog','alarms'];
 
 /* ---------- premium sound (bina file ke) ---------- */
@@ -345,13 +339,13 @@ function playUnlock(){[523,659,784,1046,1318].forEach(function(f,i){note(f,i*0.1
 document.addEventListener('pointerdown',function(){ctx();if(pendingWelcome)playWelcome()},{passive:true});
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button');
-  if(b&&!b.closest('#lock')&&!b.closest('#quiz')){playClick();vib(8)}
+  if(b&&!b.closest('#lock')&&!b.closest('#krLock')){playClick();vib(8)}
 });
 
 /* ---------- toast ---------- */
 var toastT=null;
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show')},2600)}
-function overlayOpen(){return $('intro').style.display==='flex'||$('setup').style.display==='flex'||$('quiz').style.display==='flex'||$('lock').style.display==='flex'}
+function overlayOpen(){return $('intro').style.display==='flex'||$('setup').style.display==='flex'||$('krLock').style.display==='flex'||$('lock').style.display==='flex'}
 
 /* ---------- design (theme) ---------- */
 var PARTS=[['bg1','Background upar'],['bg2','Background neeche'],['line','Card ki gumti line'],['accent','Title aur highlight'],['btn1','Button gehra'],['btn2','Button chamkeela'],['dp1','DP ring 1'],['dp2','DP ring 2'],['dp3','DP ring 3'],['dp4','DP ring 4'],['sqG','Goal box'],['sqL','Like box'],['sqS','Subscriber box'],['sqP','Content plan box'],['tick','Tick (green/blue)']];
@@ -365,107 +359,73 @@ function tickToggle(){
 }
 $('tickB').onclick=tickToggle;
 
-/* ---------- sawal bank ---------- */
-function getBank(){return load('qbank')}
-function saveBank(a){save('qbank',a)}
-function anyLock(){return Object.keys(getO('locks')).length>0}
-
-/* ---------- quiz ---------- */
-var qGot=0,qNeed=7,qPkg=null,quizOK=false,qCur=null,hiddenAt=0;
-function startQuiz(pkg){
-  qPkg=pkg||null;qGot=0;qNeed=needCount();
-  $('quiz').style.display='flex';
-  renderQ();
+/* ---------- KR LOCK flow (Android isi ko call karega) ---------- */
+var KR={pkg:''};
+function krOpen(pkg){
+  KR.pkg=pkg||'';
+  ready=true;
+  krStage('ask');
+  $('krLock').style.display='flex';
 }
-function renderQ(){
-  var bank=getBank();
-  $('qProg').textContent='Sahi jawab: '+qGot+' / '+qNeed;
-  $('qMsg').textContent='';
-  var box=$('qOpts');box.innerHTML='';
-  if(!bank.length){
-    $('qQ').textContent='Koi sawal nahi hai. Pehle KR Creator Studio mein sawal add karo.';
-    return;
-  }
-  qCur=bank[Math.floor(Math.random()*bank.length)];
-  $('qQ').textContent=qCur.q;
-  shuffle([qCur.a].concat(qCur.w)).forEach(function(opt){
-    var b=document.createElement('button');b.textContent=opt;
-    b.onclick=function(){answerQ(opt)};box.appendChild(b);
+window.krOpen=krOpen;
+function krClose(){$('krLock').style.display='none'}
+function krOpts(list){
+  var box=$('krOpts');box.innerHTML='';
+  list.forEach(function(o){
+    var b=document.createElement('button');b.textContent=o[0];b.onclick=o[1];box.appendChild(b);
   });
 }
-function answerQ(opt){
-  if(opt===qCur.a){
-    qGot++;playOk();vib(20);
-    if(qGot>=qNeed){finishQuiz();return}
-    renderQ();
-  }else{
-    playBad();vib([40,60,40]);
-    renderQ();
-    $('qMsg').textContent='Galat jawab! Naya sawal aaya hai.';
+function krStage(s){
+  $('krMsg').textContent='';
+  if(s==='ask'){
+    $('krQ').textContent='Kya aap kaam ke liye khol rahe ho?';
+    krOpts([['Haan, kaam ke liye',function(){krStage('timer')}],['Nahi, time pass',function(){krStage('dop')}]]);
+  }else if(s==='dop'){
+    $('krQ').textContent='Kya tumne dopamine ya emotion mein aakar ye faisla liya?';
+    krOpts([['Haan',krGoHome],['Nahi',function(){krStage('msg')}]]);
+  }else if(s==='msg'){
+    $('krQ').textContent='Dekho, tumhe YouTuber banana hai. Time waste nahi chalega, koi aur aage nikal jayega. Ok?';
+    krOpts([['Ok',function(){krStage('timer')}]]);
+  }else if(s==='timer'){
+    $('krQ').textContent='Kitne minute dekhna hai?';
+    krOpts([['2 minute',function(){krGrant(2)}],['5 minute',function(){krGrant(5)}],['10 minute',function(){krGrant(10)}],['Abhi nahi',krGoHome]]);
   }
 }
-function finishQuiz(){
-  playUnlock();vib([30,60,30,60,80]);
-  $('qQ').textContent='Sahi! Ab PIN daalo';
-  $('qOpts').innerHTML='';
-  $('qProg').textContent='';
-  var pkg=qPkg,key=pkg||SELF,lk=getO('locks')[key];
-  setTimeout(function(){
-    $('quiz').style.display='none';
-    if(lk&&lk.pin){
-      openLock('verify',(key===SELF?'KR Creator Studio':'Is app')+' ka PIN daalo',function(){unlockPkg(pkg)},lk.pin);
-    }else{
-      unlockPkg(pkg);
-    }
-  },900);
+function krGrant(min){
+  krClose();
+  try{
+    if(window.KRNative&&KRNative.unlock)KRNative.unlock(KR.pkg,min);
+    else toast('Android part abhi nahi hai');
+  }catch(e){}
 }
-function unlockPkg(pkg){
-  qPkg=null;
-  if(!pkg||pkg===SELF){quizOK=true;gate();return}
-  try{if(window.KRNative&&KRNative.unlock)KRNative.unlock(pkg)}catch(e){}
-}
-/* Android part jab lock wali app khulne ki koshish kare, to ye function call karega */
-function krOpenQuiz(pkg){
-  ready=true;
-  startQuiz(pkg);
+function krGoHome(){
+  krClose();
+  try{if(window.KRNative&&KRNative.goHome)KRNative.goHome()}catch(e){}
 }
 
-/* ---------- PIN screen (global, set aur verify) ---------- */
-var lockBuf='',lockMode='unlock',lockCb=null,lockBusy=false,lockExpect=null;
+/* ---------- PIN screen (roz ka PIN) ---------- */
+var lockBuf='',lockMode='unlock',lockCb=null,lockBusy=false;
 function pinHash(p){var h=5381;for(var i=0;i<p.length;i++){h=((h<<5)+h)+p.charCodeAt(i);h=h&0x7fffffff}return 'p'+h+':'+p.length}
 function getPin(){return localStorage.getItem('pin')||''}
 function needLock(){return !!getPin()&&localStorage.getItem('lockDay')!==today()}
 function dots(){for(var i=0;i<4;i++){$('dt'+i).className=i<lockBuf.length?'on':''}}
-/* mode: 'unlock' (roz ka PIN), 'verify' (expect wala PIN), 'set' (naya PIN banana) */
-function openLock(mode,title,cb,expect){
-  lockMode=mode;lockCb=cb||null;lockExpect=expect||null;lockBuf='';lockBusy=false;
+function openLock(mode,title,cb){
+  lockMode=mode;lockCb=cb||null;lockBuf='';lockBusy=false;
   $('lkTitle').textContent=title||'Apna PIN daalo';
-  $('lkCancel').style.display=mode==='unlock'?'none':'block';
+  $('lkCancel').style.display=mode==='verify'?'block':'none';
   $('lkMsg').textContent='';dots();$('lock').style.display='flex';
 }
 function closeLock(){$('lock').style.display='none';lockBuf='';lockBusy=false}
-function lockCancel(){
-  var m=lockMode;lockCb=null;closeLock();
-  /* quiz ke baad PIN cancel kiya, to KR app ka lock phir se quiz maangega */
-  if(m==='verify'&&!quizOK&&getO('locks')[SELF]){startQuiz(SELF)}
-}
 function pressKey(k){
   if(lockBusy)return;
   if(k==='<'){lockBuf=lockBuf.slice(0,-1);dots();return}
   if(lockBuf.length>=4)return;
   lockBuf+=k;dots();note(523+parseInt(k,10)*40,0,0.12,0.08,'sine');vib(8);
   if(lockBuf.length===4){
-    lockBusy=true;
-    var typed=lockBuf;
+    lockBusy=true;var typed=lockBuf;
     setTimeout(function(){
-      if(lockMode==='set'){
-        var cb=lockCb;closeLock();playOk();
-        if(cb)cb(typed);
-        return;
-      }
-      var exp=lockExpect||getPin();
-      if(pinHash(typed)===exp){
-        if(lockMode==='verify'){var cb2=lockCb;closeLock();if(cb2)cb2()}
+      if(pinHash(typed)===getPin()){
+        if(lockMode==='verify'){var cb=lockCb;closeLock();if(cb)cb()}
         else{localStorage.setItem('lockDay',today());closeLock();playOk();ensureNotif()}
       }else{
         $('lkMsg').textContent='PIN galat hai, dobara try karo';playBad();vib([40,60,40]);
@@ -475,7 +435,7 @@ function pressKey(k){
   }
 }
 $('lockPad').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button[data-k]'):null;if(b)pressKey(b.getAttribute('data-k'))});
-$('lkCancel').onclick=lockCancel;
+$('lkCancel').onclick=function(){lockCb=null;closeLock()};
 
 /* ---------- boot, setup, gate ---------- */
 function applyName(){var s=loadSet();$('hi').textContent=s.name?'Welcome, '+s.name:'Dashboard';drawDash()}
@@ -483,8 +443,6 @@ function gate(){
   var s=loadSet();
   if(!s.name){$('setup').style.display='flex';return}
   applyName();
-  var locks=getO('locks');
-  if(locks[SELF]&&!quizOK){startQuiz(SELF);return}
   if(needLock()){openLock('unlock','Apna PIN daalo');return}
   ensureNotif();
 }
@@ -500,17 +458,11 @@ function boot(){
 }
 $('sGo').onclick=function(){
   var n=$('sName').value.trim();
-  if(!n){$('sMsg').textContent='Pehle naam likho';return}
-  var s=loadSet();s.name=n;s.start=s.start||'dash';setO('settings',s);
+  if(!n){toast('Pehle naam likho');return}
+  var s=loadSet();s.name=n;s.start=$('sStart').value||'dash';setO('settings',s);
   $('setup').style.display='none';
   applyName();show(s.start,0);gate();
 };
-document.addEventListener('visibilitychange',function(){
-  if(document.hidden){hiddenAt=Date.now();return}
-  if(hiddenAt&&Date.now()-hiddenAt>60000&&ready&&loadSet().name&&getO('locks')[SELF]&&!overlayOpen()){
-    quizOK=false;hiddenAt=0;startQuiz(SELF);
-  }
-});
 
 /* ---------- tabs ---------- */
 var ORDER=['dash','goals','channel','plan','routine','alarm','settings'];
@@ -799,8 +751,8 @@ function drawAlarm(){
 var SETS=[
   ['naam','Naam aur start','#f3d77a'],
   ['design','Design (rang)','#67e8f9'],
-  ['quiz','Sawal bank aur sound','#22d3ee'],
-  ['applock','App Lock aur PIN','#ef4444'],
+  ['sound','Sound','#22d3ee'],
+  ['applock','App Lock','#ef4444'],
   ['pin','Roz ka PIN','#f97316'],
   ['profile','Profile aur DP','#a855f7'],
   ['rem','30 min reminder','#eab308'],
@@ -829,7 +781,7 @@ function getApps(){
   try{
     if(window.KRNative&&KRNative.getApps){
       var a=JSON.parse(KRNative.getApps()||'[]');
-      if(Array.isArray(a))return a;
+      if(Array.isArray(a))return a.filter(function(x){return x.pkg!==SELF});
     }
   }catch(e){}
   return [];
@@ -837,37 +789,21 @@ function getApps(){
 function lockOn(pkg){return !!getO('locks')[pkg]}
 function toggleLock(pkg){
   var l=getO('locks');
-  if(!l[pkg]){
-    /* lock ON: us app ka naya PIN banao */
-    openLock('set','Is app ka naya 4 digit PIN banao',function(pin){
-      var all=getO('locks');
-      all[pkg]={pin:pinHash(pin)};
-      setO('locks',all);
-      try{if(window.KRNative&&KRNative.setLock)KRNative.setLock(pkg,'1')}catch(e){}
-      toast('Lock ON ho gaya');drawAppLock();
-    });
-  }else{
-    /* lock OFF: pehle us app ka PIN maango */
-    openLock('verify','Lock band karne ke liye PIN daalo',function(){
-      var all=getO('locks');
-      delete all[pkg];
-      setO('locks',all);
-      try{if(window.KRNative&&KRNative.setLock)KRNative.setLock(pkg,'0')}catch(e){}
-      toast('Lock OFF ho gaya');drawAppLock();
-    },l[pkg].pin);
-  }
+  if(l[pkg])delete l[pkg];else l[pkg]=true;
+  setO('locks',l);
+  try{if(window.KRNative&&KRNative.setLock)KRNative.setLock(pkg,l[pkg]?'1':'0')}catch(e){}
+  playOk();drawAppLock();
 }
 function drawAppLock(){
   var box=$('appBox');if(!box)return;
   box.innerHTML='';
   var apps=getApps();
-  var all=[{pkg:SELF,label:'KR Creator Studio'}].concat(apps.filter(function(a){return a.pkg!==SELF}));
-  if(apps.length<=1){
+  if(!apps.length){
     var n=document.createElement('div');n.className='st';
-    n.textContent='Doosri apps ki list Android part se aayegi. Abhi sirf KR Creator Studio dikh rahi hai.';
-    box.appendChild(n);
+    n.textContent='Apps ki list Android part se aayegi. Abhi khali hai.';
+    box.appendChild(n);return;
   }
-  all.forEach(function(a){
+  apps.forEach(function(a){
     var r=document.createElement('div');r.className='approw';
     var nm=document.createElement('div');nm.className='nm';nm.textContent=a.label||a.pkg;
     var b=document.createElement('button');
@@ -899,42 +835,14 @@ var SETP={
     });
     $('thReset').onclick=function(){setO('theme',{});applyTheme();openSet('design')};
   },
-  quiz:function(b){
+  sound:function(b){
     var s=loadSet();
-    b.innerHTML=
-      '<div class="glass"><div class="st">Sawal aap khud daalo. Har sawal mein 1 sahi aur 3 galat jawab. Sirf 1 sawal bhi kaafi hai.</div>'+
-      '<div class="st" id="bankCnt"></div>'+
-      '<input id="qText" placeholder="Sawal likho">'+
-      '<input id="qRight" placeholder="Sahi jawab">'+
-      '<input id="qW1" placeholder="Galat jawab 1">'+
-      '<input id="qW2" placeholder="Galat jawab 2">'+
-      '<input id="qW3" placeholder="Galat jawab 3">'+
-      '<button id="qAdd">Sawal add karo</button>'+
-      '<div id="qAddSt" class="st"></div></div>'+
-      '<div class="glass"><h3>Sawal list</h3><div id="bankList"></div></div>'+
-      '<div class="glass"><div class="st">Lock khulne ke liye kitne sahi jawab chahiye:</div><input id="needIn" type="number" inputmode="numeric" min="1"><button id="needSave">Save karo</button><div id="needSt" class="st"></div></div>'+
-      '<div class="glass"><select id="sndOn"><option value="on">Sound: Chalu</option><option value="off">Sound: Band</option></select><button id="sndSave">Save karo</button></div>';
-    $('needIn').value=needCount();
-    $('needSave').onclick=function(){
-      var n=parseInt($('needIn').value,10);
-      if(!n||n<1){$('needSt').textContent='1 ya usse zyada likho';return}
-      var x=loadSet();x.need=n;setO('settings',x);$('needSt').textContent='Save ho gaya: '+n+' sahi jawab chahiye';playOk();
-    };
+    b.innerHTML='<div class="glass"><select id="sndOn"><option value="on">Sound: Chalu</option><option value="off">Sound: Band</option></select><button id="sndSave">Save karo</button></div>';
     $('sndOn').value=s.snd==='off'?'off':'on';
     $('sndSave').onclick=function(){var x=loadSet();x.snd=$('sndOn').value;setO('settings',x);toast('Sound save ho gaya');playOk()};
-    $('qAdd').onclick=function(){
-      var q=$('qText').value.trim(),a=$('qRight').value.trim();
-      var w=[$('qW1').value.trim(),$('qW2').value.trim(),$('qW3').value.trim()];
-      if(!q||!a||w.some(function(x){return!x})){$('qAddSt').textContent='Sawal, sahi jawab aur teeno galat jawab bharo';return}
-      if(new Set([a].concat(w)).size!==4){$('qAddSt').textContent='Chaaron jawab alag-alag hone chahiye';return}
-      var bank=getBank();bank.push({id:Date.now(),q:q,a:a,w:w});saveBank(bank);
-      $('qText').value='';$('qRight').value='';$('qW1').value='';$('qW2').value='';$('qW3').value='';
-      $('qAddSt').textContent='Sawal add ho gaya';playOk();drawBank();
-    };
-    drawBank();
   },
   applock:function(b){
-    b.innerHTML='<div class="glass"><div class="st">Lock ON karne par us app ka alag PIN banega. Lock OFF karne ke liye wahi PIN lagega. App kholne par pehle sawal, phir PIN.</div><div id="appBox"></div></div>';
+    b.innerHTML='<div class="glass"><div class="st">Jis app par lock ON hoga, wo khulne par pehle KR ka sawal aayega: kaam ke liye ya time pass. Aage ka flow usi ke hisaab se chalega.</div><div id="appBox"></div></div>';
     drawAppLock();
   },
   pin:function(b){
@@ -1000,38 +908,19 @@ var SETP={
     b.innerHTML='<div class="glass"><button id="expb">Export banao</button><textarea id="exp" placeholder="Export yahan dikhega. Safe jagah save karo."></textarea><button id="impb" class="ghost">Import karo</button><div id="ist" class="st"></div></div>';
     $('expb').onclick=function(){
       var o={};KEYS.forEach(function(k){o[k]=load(k)});
-      o.settings=loadSet();o.rep=getO('rep');o.prof=getO('prof');o.morn=getO('morn');o.theme=getO('theme');
+      o.settings=loadSet();o.rep=getO('rep');o.prof=getO('prof');o.morn=getO('morn');o.theme=getO('theme');o.locks=getO('locks');
       $('exp').value=JSON.stringify(o);$('ist').textContent='Export ho gaya. Copy karke safe rakho.';
     };
-    $('impb').onclick=function(){if(getPin())openLock('verify','Import ke liye PIN daalo',doImport,getPin());else doImport()};
+    $('impb').onclick=function(){if(getPin())openLock('verify','Import ke liye PIN daalo',doImport);else doImport()};
   },
   reset:function(b){
-    b.innerHTML='<div class="glass"><input id="rtxt" placeholder="RESET likho"><button id="rbtn" class="del">Sab data delete karo</button><div class="st">Sawal bank, App Lock aur PIN reset se nahi jayenge.</div><div id="rst" class="st"></div></div>';
+    b.innerHTML='<div class="glass"><input id="rtxt" placeholder="RESET likho"><button id="rbtn" class="del">Sab data delete karo</button><div class="st">PIN aur App Lock reset se nahi jayenge.</div><div id="rst" class="st"></div></div>';
     $('rbtn').onclick=function(){
       if($('rtxt').value!=='RESET'){$('rst').textContent='RESET likho';return}
-      if(getPin())openLock('verify','Reset ke liye PIN daalo',doReset,getPin());else doReset();
+      if(getPin())openLock('verify','Reset ke liye PIN daalo',doReset);else doReset();
     };
   }
 };
-function drawBank(){
-  var box=$('bankList');if(!box)return;
-  var bank=getBank();
-  var cnt=$('bankCnt');if(cnt)cnt.textContent='Abhi sawal: '+bank.length;
-  box.innerHTML='';
-  if(!bank.length){box.innerHTML='<div class="empty">Abhi koi sawal nahi</div>';return}
-  bank.forEach(function(x){
-    var c=document.createElement('div');c.className='card';
-    var t=document.createElement('div');t.textContent=x.q;
-    var s=document.createElement('div');s.className='st';s.textContent='Sahi: '+x.a+' | Galat: '+x.w.join(', ');
-    var del=document.createElement('button');del.className='del';del.textContent='Delete';
-    del.onclick=function(){
-      var cur=getBank();
-      if(cur.length===1&&anyLock()){toast('Lock chalu hai, aakhri sawal delete nahi ho sakta');return}
-      saveBank(cur.filter(function(q){return q.id!==x.id}));drawBank();
-    };
-    c.appendChild(t);c.appendChild(s);c.appendChild(del);box.appendChild(c);
-  });
-}
 function pinMsg(t){var e=$('pinSt');if(e)e.textContent=t}
 function pinSay(){pinMsg(getPin()?'PIN lagaa hua hai. Har din pehli baar PIN maangega.':'PIN abhi lagaya nahi hai')}
 
@@ -1040,7 +929,7 @@ function doImport(){
   try{o=JSON.parse($('exp').value)}catch(e){$('ist').textContent='Galat text hai';return}
   if(!o||typeof o!=='object'){$('ist').textContent='Galat text hai';return}
   KEYS.forEach(function(k){if(Array.isArray(o[k]))save(k,o[k])});
-  ['settings','rep','prof','morn','theme'].forEach(function(k){if(o[k]&&typeof o[k]==='object')setO(k,o[k])});
+  ['settings','rep','prof','morn','theme','locks'].forEach(function(k){if(o[k]&&typeof o[k]==='object')setO(k,o[k])});
   $('ist').textContent='Import ho gaya';applyTheme();applyName();applyAll();
 }
 async function doReset(){
@@ -1061,4 +950,4 @@ show('dash',0);
 boot();
 </script>
 </body>
-                                                       </html>
+  </html>
