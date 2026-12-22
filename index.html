@@ -13,6 +13,7 @@ h2{font-family:Georgia,"Times New Roman",serif;color:var(--accent);margin:4px 0 
 h3{color:var(--accent);font-size:12px;letter-spacing:1.4px;text-transform:uppercase;margin:18px 0 8px}
 .glass,.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 10px 24px rgba(0,0,0,.6)}
 input,select,textarea{width:100%;padding:13px;margin:6px 0;border-radius:14px;font-size:16px;background:#0b0f14;color:var(--txt);border:1px solid var(--line);outline:none}
+textarea{height:90px;font-size:15px;resize:vertical}
 input[type=checkbox]{width:auto;margin:0}
 button{width:100%;padding:13px;margin:7px 0;border:none;border-radius:16px;font-size:15px;font-weight:700;color:#0a0a0a;background:linear-gradient(180deg,var(--btn2),var(--btn1));box-shadow:0 6px 0 #5a4212,0 12px 20px rgba(0,0,0,.5);transition:transform .08s}
 button:active{transform:translateY(4px)}
@@ -59,20 +60,50 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
 .approw{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(212,175,55,.2)}
 .aicon{width:48px;height:48px;border-radius:14px;overflow:hidden;flex:0 0 48px;display:flex;align-items:center;justify-content:center;background:#0b0f14;border:1px solid var(--line);color:var(--accent);font-weight:800}
 .aicon img{width:100%;height:100%;object-fit:cover;display:block}
-.approw .sp{flex:1}
+.approw .nm{flex:1;min-width:0;font-size:15px;font-weight:600;word-break:break-word;color:#fff}
 .approw button{width:auto;margin:0;padding:9px 14px}
+
+/* ---------- Challenge ---------- */
+.chgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.chbox{height:100px;margin:0;padding:6px;border-radius:18px;background:var(--card);border:2px solid var(--line);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;box-shadow:0 6px 0 rgba(0,0,0,.6)}
+.chbox small{font-size:11px;color:var(--mut)}
+.chbox.done{border-color:#22c55e;box-shadow:0 0 16px -4px #22c55e;color:#bbf7d0}
+.chbox.missed{border-color:#ef4444;color:#fecaca}
+.chbox.today{border:3px solid var(--accent);box-shadow:0 0 22px -2px var(--accent)}
+.chbox.future{opacity:.45}
+.chquote{font-family:Georgia,serif;font-size:21px;line-height:1.45;color:var(--accent);text-align:center;padding:12px 6px}
+.chgoal{display:flex;align-items:center;gap:10px;padding:12px;margin:8px 0;border-radius:16px;border:1.5px solid var(--line);background:var(--card)}
+
 #toast{position:fixed;top:18px;left:50%;z-index:180;transform:translateX(-50%) translateY(-20px);background:var(--card);border:1px solid var(--line);color:var(--accent);padding:12px 18px;border-radius:16px;font-size:14px;opacity:0;transition:all .3s;pointer-events:none;max-width:90%;text-align:center}
 #toast.show{opacity:1;transform:translateX(-50%)}
 #intro{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1c1505,#000 72%);transition:opacity .8s ease}
 .wel{font-family:Georgia,serif;font-size:42px;letter-spacing:6px;color:var(--accent);text-shadow:0 0 18px rgba(243,215,122,.6);animation:welIn 2.4s ease forwards;opacity:0}
 @keyframes welIn{0%{opacity:0;letter-spacing:16px;transform:scale(.92)}100%{opacity:1;letter-spacing:6px;transform:scale(1)}}
-#setup,#krLock,#perm{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1c1505,#000 75%)}
-.sbox,.qbox{width:100%;max-width:370px;text-align:center}
+#setup,#perm{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1c1505,#000 75%)}
+.sbox{width:100%;max-width:370px;text-align:center}
 .sbox h1{font-family:Georgia,serif;font-weight:400;font-size:30px;letter-spacing:2px;color:var(--accent);margin:0 0 6px}
 .sbox input{font-family:Georgia,serif;font-size:20px;text-align:center}
-.qtop{font-family:Georgia,serif;font-size:14px;letter-spacing:4px;color:var(--accent)}
-.qq{font-size:20px;color:#fff;margin:16px 0 18px;line-height:1.4;min-height:60px}
-.qmsg{min-height:20px;color:#fca5a5;font-size:13px;margin:6px 0}
+
+/* ---------- KR LOCK (graphic screen) ---------- */
+#krLock{position:fixed;inset:0;z-index:190;display:none;align-items:center;justify-content:center;padding:22px;overflow:hidden;background:radial-gradient(circle at 15% 8%,#3b0764,transparent 46%),radial-gradient(circle at 88% 92%,#0e7490,transparent 46%),#05030a}
+.kr-orb{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(243,215,122,.38),transparent 70%);top:-70px;left:50%;margin-left:-140px;animation:krPulse 3s ease-in-out infinite;pointer-events:none}
+@keyframes krPulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+.kr-card{position:relative;width:100%;max-width:380px;text-align:center;padding:26px 20px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1.5px solid rgba(243,215,122,.6);box-shadow:0 20px 60px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.15);animation:krIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes krIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.kr-icon{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;background:conic-gradient(#f3d77a,#67e8f9,#a855f7,#f43f5e,#f3d77a);padding:3px;animation:krSpin 6s linear infinite}
+@keyframes krSpin{to{transform:rotate(360deg)}}
+.kr-icon span{display:flex;width:100%;height:100%;border-radius:50%;background:#0a0a10;align-items:center;justify-content:center;font-size:30px;animation:krSpinBack 6s linear infinite}
+@keyframes krSpinBack{to{transform:rotate(-360deg)}}
+.kr-step{font-size:11px;letter-spacing:3px;color:rgba(243,215,122,.75);margin-bottom:6px}
+.kr-app{display:inline-block;margin:6px 0 4px;padding:6px 14px;border-radius:20px;background:rgba(243,215,122,.12);border:1px solid rgba(243,215,122,.5);color:#f3d77a;font-size:13px;letter-spacing:.5px;max-width:100%;word-break:break-word}
+.kr-q{font-size:21px;font-weight:700;color:#fff;line-height:1.35;margin:14px 0 20px;min-height:56px}
+.kr-opts{display:flex;flex-direction:column;gap:12px}
+.kr-opts button{margin:0;padding:16px;font-size:16px;border-radius:18px}
+.kr-yes{background:linear-gradient(180deg,#bbf7d0,#16a34a)!important;color:#052e16!important;box-shadow:0 6px 0 #14532d!important}
+.kr-no{background:linear-gradient(180deg,#fecaca,#dc2626)!important;color:#2a0606!important;box-shadow:0 6px 0 #7f1d1d!important}
+.kr-gold{background:linear-gradient(180deg,#fff6d6,#b8902a)!important;color:#0a0a0a!important;box-shadow:0 6px 0 #5a4212!important}
+.kr-msg{min-height:20px;color:#fca5a5;font-size:13px;margin-top:10px}
+
 #lock{position:fixed;inset:0;z-index:150;display:none;align-items:center;justify-content:center;padding:24px;background:#030305}
 .lbox{width:100%;max-width:340px;text-align:center}
 .lk-logo{width:62px;height:62px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0a0a0a;background:linear-gradient(135deg,var(--btn1),var(--accent),var(--btn2))}
@@ -121,11 +152,14 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
 </div>
 
 <div id="krLock">
-  <div class="qbox">
-    <div class="qtop">KR LOCK</div>
-    <div class="qq" id="krQ"></div>
-    <div id="krOpts"></div>
-    <div class="qmsg" id="krMsg"></div>
+  <div class="kr-orb"></div>
+  <div class="kr-card">
+    <div class="kr-icon"><span>🔒</span></div>
+    <div class="kr-step">KR LOCK</div>
+    <div id="krApp" class="kr-app"></div>
+    <div id="krQ" class="kr-q"></div>
+    <div id="krOpts" class="kr-opts"></div>
+    <div id="krMsg" class="kr-msg"></div>
   </div>
 </div>
 
@@ -185,6 +219,7 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
     <button class="sq" style="--c:var(--sqS)" data-go="channel">Subscriber<small id="qS">-</small></button>
     <button class="sq" style="--c:var(--sqP)" data-go="plan">Content Plan<small id="qP">0</small></button>
   </div>
+  <div class="card">Challenge: <b id="dCh">-</b></div>
   <div class="card">Aaj ke goals: <b id="d1">0</b></div>
   <div class="card">Aaj ke pure hue: <b id="d2">0</b><div class="bar"><div id="dfill" class="fill"></div></div></div>
   <div class="card">Kul goals: <b id="d3">0</b></div>
@@ -238,6 +273,11 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
   <div id="plist"></div>
 </div>
 
+<div id="t-challenge" class="tab">
+  <h2>Challenge</h2>
+  <div id="chBody"></div>
+</div>
+
 <div id="t-routine" class="tab">
   <h2>Routine</h2>
   <div class="glass">
@@ -289,6 +329,7 @@ button.lockoff{background:linear-gradient(180deg,#bbf7d0,#16a34a);color:#052e16;
   <button id="n-goals">Goals</button>
   <button id="n-channel">Channel</button>
   <button id="n-plan">Plan</button>
+  <button id="n-challenge">Challenge</button>
   <button id="n-routine">Routine</button>
   <button id="n-alarm">Alarm</button>
   <button id="n-settings">Settings</button>
@@ -309,9 +350,10 @@ function loadSet(){return getO('settings')}
 function vib(p){if(navigator.vibrate)navigator.vibrate(p)}
 function sortDesc(x,y){return x.date<y.date?1:-1}
 function sndOn(){return loadSet().snd!=='off'}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 var KEYS=['goals','subs','likes','plan','rem','routine','rlog','alarms'];
 
-/* ---------- premium sound (bina file ke) ---------- */
+/* ---------- premium sound ---------- */
 var AX=null,pendingWelcome=false,ready=false;
 function ctx(){
   try{
@@ -343,12 +385,13 @@ function playWelcome(){
   note(1046.5,0.44,1.2,0.12);note(1318.5,0.44,1.2,0.04,'sine');
 }
 function playClick(){note(880,0,0.05,0.04,'sine')}
-var TAB_NOTE={dash:523,goals:587,channel:659,plan:698,routine:784,alarm:880,settings:440};
+var TAB_NOTE={dash:523,goals:587,channel:659,plan:698,challenge:740,routine:784,alarm:880,settings:440};
 function playTab(n){if(!ready)return;note(TAB_NOTE[n]||600,0,0.35,0.09);note((TAB_NOTE[n]||600)*2,0.03,0.25,0.03,'sine')}
 function playGoal(){note(1046.5,0,0.25,0.11);note(1318.5,0.10,0.45,0.10)}
 function playOk(){note(659,0,0.2,0.10);note(880,0.12,0.2,0.10);note(1175,0.24,0.5,0.12)}
 function playBad(){note(196,0,0.35,0.16,'sawtooth');note(155,0.18,0.45,0.14,'sawtooth')}
 function playUnlock(){[523,659,784,1046,1318].forEach(function(f,i){note(f,i*0.11,0.6,0.11)});note(1568,0.6,1.2,0.10,'sine')}
+function playKrOpen(){note(784,0,0.25,0.10);note(1046.5,0.12,0.25,0.10);note(1318.5,0.24,0.5,0.08,'sine')}
 document.addEventListener('pointerdown',function(){ctx();if(pendingWelcome)playWelcome()},{passive:true});
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button');
@@ -372,7 +415,7 @@ function tickToggle(){
 }
 $('tickB').onclick=tickToggle;
 
-/* ---------- Accessibility permission (shuru mein mangega) ---------- */
+/* ---------- Accessibility permission ---------- */
 function hasKR(){return !!(window.KRNative&&KRNative.isAccessOn)}
 function needPerm(){return hasKR()&&!KRNative.isAccessOn()}
 function showPerm(){$('perm').style.display='flex'}
@@ -389,36 +432,43 @@ document.addEventListener('visibilitychange',function(){
   if($('perm').style.display==='flex'&&!needPerm()){hidePerm();gate()}
 });
 
-/* ---------- KR LOCK flow (Android isi ko call karega) ---------- */
+/* ---------- KR LOCK (Android isi ko call karta hai) ---------- */
 var KR={pkg:''};
+function krLabel(pkg){
+  var a=getApps().filter(function(x){return x.pkg===pkg})[0];
+  return a?a.label:(pkg||'App');
+}
 function krOpen(pkg){
   KR.pkg=pkg||'';
+  ['intro','setup','perm','lock'].forEach(function(id){$(id).style.display='none'});
   ready=true;
+  $('krApp').textContent=krLabel(KR.pkg);
   krStage('ask');
   $('krLock').style.display='flex';
+  playKrOpen();
 }
 window.krOpen=krOpen;
 function krClose(){$('krLock').style.display='none'}
 function krOpts(list){
   var box=$('krOpts');box.innerHTML='';
   list.forEach(function(o){
-    var b=document.createElement('button');b.textContent=o[0];b.onclick=o[1];box.appendChild(b);
+    var b=document.createElement('button');b.textContent=o[0];if(o[1])b.className=o[1];b.onclick=o[2];box.appendChild(b);
   });
 }
 function krStage(s){
   $('krMsg').textContent='';
   if(s==='ask'){
     $('krQ').textContent='Kya aap kaam ke liye khol rahe ho?';
-    krOpts([['Haan, kaam ke liye',function(){krStage('timer')}],['Nahi, time pass',function(){krStage('dop')}]]);
+    krOpts([['✅ Haan, kaam ke liye','kr-yes',function(){krStage('timer')}],['🎬 Nahi, time pass','kr-no',function(){krStage('dop')}]]);
   }else if(s==='dop'){
     $('krQ').textContent='Kya tumne dopamine ya emotion mein aakar ye faisla liya?';
-    krOpts([['Haan',krGoHome],['Nahi',function(){krStage('msg')}]]);
+    krOpts([['Haan, bahar jaunga','kr-gold',krGoHome],['Nahi','kr-no',function(){krStage('msg')}]]);
   }else if(s==='msg'){
     $('krQ').textContent='Dekho, tumhe YouTuber banana hai. Time waste nahi chalega, koi aur aage nikal jayega. Ok?';
-    krOpts([['Ok',function(){krStage('timer')}]]);
+    krOpts([['👍 Ok','kr-yes',function(){krStage('timer')}]]);
   }else if(s==='timer'){
     $('krQ').textContent='Kitne minute dekhna hai?';
-    krOpts([['2 minute',function(){krGrant(2)}],['5 minute',function(){krGrant(5)}],['10 minute',function(){krGrant(10)}],['Abhi nahi',krGoHome]]);
+    krOpts([['2 minute','kr-gold',function(){krGrant(2)}],['5 minute','kr-gold',function(){krGrant(5)}],['10 minute','kr-gold',function(){krGrant(10)}],['Abhi nahi','kr-no',krGoHome]]);
   }
 }
 function krGrant(min){
@@ -433,7 +483,7 @@ function krGoHome(){
   try{if(window.KRNative&&KRNative.goHome)KRNative.goHome()}catch(e){}
 }
 
-/* ---------- PIN screen (roz ka PIN) ---------- */
+/* ---------- PIN screen ---------- */
 var lockBuf='',lockMode='unlock',lockCb=null,lockBusy=false;
 function pinHash(p){var h=5381;for(var i=0;i<p.length;i++){h=((h<<5)+h)+p.charCodeAt(i);h=h&0x7fffffff}return 'p'+h+':'+p.length}
 function getPin(){return localStorage.getItem('pin')||''}
@@ -495,7 +545,7 @@ $('sGo').onclick=function(){
 };
 
 /* ---------- tabs ---------- */
-var ORDER=['dash','goals','channel','plan','routine','alarm','settings'];
+var ORDER=['dash','goals','channel','plan','challenge','routine','alarm','settings'];
 var curTab='dash';
 function show(name,dir){
   if(name!==curTab&&ready)playTab(name);
@@ -504,7 +554,7 @@ function show(name,dir){
   var el=$('t-'+name);el.classList.add('on');
   if(dir){void el.offsetWidth;el.classList.add(dir>0?'fromR':'fromL')}
   window.scrollTo(0,0);
-  var f={dash:drawDash,goals:drawGoals,channel:function(){drawSubs();drawLikes()},plan:drawPlan,routine:drawRoutine,alarm:drawAlarm,settings:function(){closeSet();drawSetGrid()}}[name];
+  var f={dash:drawDash,goals:drawGoals,channel:function(){drawSubs();drawLikes()},plan:drawPlan,challenge:drawCh,routine:drawRoutine,alarm:drawAlarm,settings:function(){closeSet();drawSetGrid()}}[name];
   if(f)f();
 }
 ORDER.forEach(function(n){$('n-'+n).onclick=function(){if(n===curTab)return;show(n,ORDER.indexOf(n)>ORDER.indexOf(curTab)?1:-1)}});
@@ -543,6 +593,8 @@ function drawDash(){
   $('d8').textContent=streak();
   $('dMor').textContent=m.on?m.time:'Band hai';
   $('dRep').textContent=!r.on?'Band hai':(n?fmtT(n):'Aaj ka time khatam');
+  var c=chGet();
+  $('dCh').textContent=(c&&c.planDone)?(chDoneCount(c)+' / '+c.days+' din complete'):'Koi challenge nahi';
 }
 
 /* ---------- goals ---------- */
@@ -640,6 +692,164 @@ $('padd').onclick=function(){
   var a=load('plan');a.push({id:Date.now(),date:d,text:t,status:$('pstatus').value});save('plan',a);
   $('ptext').value='';playOk();$('pst').textContent='Plan add ho gaya';drawPlan();drawDash();
 };
+
+/* ---------- CHALLENGE ---------- */
+var QUOTES=[
+'Aaj ka ek chhota kaam hi kal ki bada jeet banega.',
+'Bade entrepreneurs bhi roz wahi karte hain jo dusre nahi karte.',
+'Ek video, ek sabak, ek kadam. Yahi shuruat hai.',
+'Jo roz bolta hai "kal karunga", wo kabhi shuru nahi karta.',
+'Consistency wo jaadu hai jo chhote kaam ko bada banati hai.',
+'Duniya ke sabse safal log bhi ek din mein nahi bane.',
+'Aaj thoda kam bhi ho, to bhi rukna mat.',
+'Apne goal ko roz ek baar dekho, wahi tumhe chalata rahega.',
+'Tum wahi ho jo tum roz karte ho.',
+'Failure ek sabak hai, bahana nahi.',
+'Jab mann na kare, tab bhi ek kaam karo.',
+'Aaj ka kaam poora karoge to kal ka darr khatam hoga.',
+'Bada sapna, chhoti roz ki mehnat.',
+'Log tumhe kal dekhenge, par banega wo aaj ke kaam se.',
+'Rukna nahi, bas agle kadam par dhyan.',
+'Consistent raho, speed apne aap aa jayegi.',
+'Har bada channel pehle video se shuru hua tha.',
+'Aaj ka din tumhara hai, use khali mat jaane do.',
+'Mehnat ka phal dhire aata hai, par aata zaroor hai.',
+'Apni value banao, sabr rakho, aur lagatar lage raho.',
+'Aaj ka ek goal poora karna, kal ka confidence banega.'
+];
+var chOpen=-1,chEdit=null;
+function chGet(){try{return JSON.parse(localStorage.getItem('challenge')||'null')||null}catch(e){return null}}
+function chSave(c){localStorage.setItem('challenge',JSON.stringify(c))}
+function pDate(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function chDay(c,i){return addDays(pDate(c.start),i)}
+function todayZero(){var t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())}
+function chCurrent(c){return Math.floor((todayZero()-pDate(c.start))/86400000)}
+function chState(c,i){
+  var gs=(c.dayGoals&&c.dayGoals[i])||[];
+  if(gs.length&&gs.every(function(x){return x.done}))return 'done';
+  var d=chDay(c,i),t=todayZero();
+  if(d.getTime()===t.getTime())return 'today';
+  if(d<t)return 'missed';
+  return 'future';
+}
+function chDoneCount(c){var n=0;for(var i=0;i<c.days;i++)if(chState(c,i)==='done')n++;return n}
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function dShort(d){return d.getDate()+' '+MON[d.getMonth()]}
+
+function drawCh(){
+  var c=chGet(),box=$('chBody');box.innerHTML='';
+  if(!c){drawChNew(box);return}
+  if(!c.planDone){drawChPlan(box,c);return}
+  if(chOpen>=0&&chOpen<c.days){drawChDay(box,c,chOpen);return}
+  chOpen=-1;drawChBoxes(box,c);
+}
+
+/* step 1: naya challenge */
+function drawChNew(box){
+  box.innerHTML='<div class="glass"><div class="st">Naya challenge banao. Din aur goal likho, phir plan poocha jayega.</div>'+
+    '<input id="chName" placeholder="Challenge ka naam (jaise 21 din ka YouTube challenge)">'+
+    '<input id="chDays" type="number" inputmode="numeric" placeholder="Kitne din (jaise 21)" value="21">'+
+    '<input id="chStart" type="date">'+
+    '<input id="chGoal" placeholder="Final goal (jaise 1000 subscribers)">'+
+    '<textarea id="chWhy" placeholder="Ye goal kyun? (wajah)"></textarea>'+
+    '<button id="chNext">Next: plan banao</button><div id="chSt" class="st"></div></div>';
+  $('chStart').value=today();
+  $('chNext').onclick=function(){
+    var n=$('chName').value.trim(),d=parseInt($('chDays').value,10),s=$('chStart').value,g=$('chGoal').value.trim();
+    if(!n||!d||d<1||d>365||!s||!g){$('chSt').textContent='Naam, din (1-365), tarikh aur final goal sab bharo';return}
+    chSave({id:Date.now(),name:n,days:d,start:s,goal:g,why:$('chWhy').value.trim(),planDone:false,plan:[],idea:'',dayGoals:{}});
+    playOk();drawCh();
+  };
+}
+
+/* step 2: plan ke sawal */
+function drawChPlan(box,c){
+  var weeks=Math.ceil(c.days/7);
+  var h='<div class="glass"><h3>Plan: har hafte ka target</h3><div class="st"><b>'+esc(c.name)+'</b> ke liye har hafte ka chhota target likho. Khaali chhod sakte ho.</div>';
+  for(var w=0;w<weeks;w++){
+    var from=w*7+1,to=Math.min((w+1)*7,c.days);
+    h+='<div class="st">Hafta '+(w+1)+' (Day '+from+' se '+to+')</div><input id="pw'+w+'" placeholder="Hafte ka target" value="'+esc((c.plan&&c.plan[w])||'')+'">';
+  }
+  h+='<h3>Mera idea box</h3><textarea id="chIdea" placeholder="Apna idea yahan likho">'+esc(c.idea||'')+'</textarea>';
+  h+='<button id="chPlanSave">Plan save karo, boxes dikhao</button><button id="chSkip" class="ghost">Abhi skip karo</button></div>';
+  box.innerHTML=h;
+  $('chPlanSave').onclick=function(){
+    var pl=[];for(var k=0;k<weeks;k++)pl.push($('pw'+k).value.trim());
+    c.plan=pl;c.idea=$('chIdea').value.trim();c.planDone=true;chSave(c);playOk();drawCh();
+  };
+  $('chSkip').onclick=function(){c.planDone=true;chSave(c);drawCh()};
+}
+
+/* step 3: 21 boxes */
+function drawChBoxes(box,c){
+  var done=chDoneCount(c),pct=Math.round(done*100/c.days);
+  var h='<div class="glass"><div class="sumh">'+esc(c.name)+'</div><div class="st">Final goal: <b>'+esc(c.goal)+'</b></div>'+
+    (c.why?'<div class="st" style="color:var(--mut)">'+esc(c.why)+'</div>':'')+
+    '<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div><div class="st">'+done+' / '+c.days+' din complete ('+pct+'%)</div></div>';
+  if(c.idea)h+='<div class="glass"><div class="lab">Mera idea</div><div class="st" style="white-space:pre-wrap;color:#fff">'+esc(c.idea)+'</div></div>';
+  h+='<div class="chgrid">';
+  for(var i=0;i<c.days;i++){
+    var s=chState(c,i),d=chDay(c,i);
+    h+='<button class="chbox '+s+'" data-i="'+i+'"><b>Day '+(i+1)+'</b><small>'+dShort(d)+'</small></button>';
+  }
+  h+='</div>';
+  h+='<button id="chPlanEdit" class="ghost">Plan edit karo</button><button id="chExt" class="ghost">+7 din badhao</button>';
+  h+='<div class="glass"><input id="chDelIn" placeholder="Band karne ke liye BAND likho"><button id="chDel" class="del">Challenge band karo</button></div>';
+  box.innerHTML=h;
+  box.querySelectorAll('.chbox').forEach(function(b){
+    b.onclick=function(){chOpen=+b.getAttribute('data-i');drawCh()};
+  });
+  $('chPlanEdit').onclick=function(){c.planDone=false;chSave(c);drawCh()};
+  $('chExt').onclick=function(){c.days+=7;c.plan=c.plan||[];chSave(c);playOk();toast('+7 din add ho gaye');drawCh()};
+  $('chDel').onclick=function(){
+    if($('chDelIn').value.trim()!=='BAND'){toast('BAND likho, tabhi band hoga');return}
+    localStorage.removeItem('challenge');chOpen=-1;playBad();toast('Challenge band ho gaya');drawCh();
+  };
+}
+
+/* step 4: ek din ka page: upar vichar, neeche har goal alag */
+function drawChDay(box,c,i){
+  var d=chDay(c,i),st=chState(c,i),gs=(c.dayGoals&&c.dayGoals[i])||[];
+  var wk=(c.plan&&c.plan[Math.floor(i/7)])?c.plan[Math.floor(i/7)]:'';
+  var q=QUOTES[i%QUOTES.length];
+  var label=st==='done'?'Complete ✅':st==='missed'?'Chhoot gaya ❌':st==='today'?'Aaj':'Aage';
+  var h='<button id="chBackB" class="ghost">← 21 boxes par wapas</button>';
+  h+='<div class="glass" style="text-align:center"><div class="lab">Aaj ka vichar</div><div class="chquote">"'+esc(q)+'"</div>';
+  h+='<div class="st">Day '+(i+1)+' • '+dShort(d)+' • '+label+'</div>';
+  if(wk)h+='<div class="st">Hafte ka target: <b>'+esc(wk)+'</b></div>';
+  h+='</div>';
+  h+='<h3>Is din ke goals (har goal alag)</h3>';
+  if(!gs.length)h+='<div class="card empty">Is din ka koi goal nahi. Neeche se add karo.</div>';
+  h+='<div id="chGoalList"></div>';
+  h+='<div class="glass"><input id="chGIn" placeholder="Naya goal likho (jaise 1 video script)"><button id="chGAdd">'+(chEdit!==null?'Save karo':'Goal add karo')+'</button></div>';
+  box.innerHTML=h;
+  var list=$('chGoalList');
+  gs.forEach(function(g){
+    var r=document.createElement('div');r.className='chgoal';
+    var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!g.done;cb.style.cssText='width:26px;height:26px;margin:0;accent-color:var(--tick)';
+    cb.onchange=function(){
+      var cc=chGet(),arr=cc.dayGoals[i]||[];
+      arr.forEach(function(x){if(x.id===g.id)x.done=!x.done});
+      chSave(cc);
+      if(arr.length&&arr.every(function(x){return x.done})){playGoal();toast('Aaj ka din complete!')}
+      drawCh();
+    };
+    var t=document.createElement('div');t.className='grow'+(g.done?' done':'');t.textContent=g.title;
+    var e=document.createElement('button');e.className='ghost';e.style.width='auto';e.textContent='Edit';
+    e.onclick=function(){chEdit=g.id;$('chGIn').value=g.title;$('chGAdd').textContent='Save karo';$('chGIn').focus()};
+    var x=document.createElement('button');x.className='del';x.style.width='auto';x.textContent='Delete';
+    x.onclick=function(){var cc=chGet();cc.dayGoals[i]=(cc.dayGoals[i]||[]).filter(function(z){return z.id!==g.id});chSave(cc);drawCh()};
+    r.appendChild(cb);r.appendChild(t);r.appendChild(e);r.appendChild(x);list.appendChild(r);
+  });
+  $('chBackB').onclick=function(){chOpen=-1;chEdit=null;drawCh()};
+  $('chGAdd').onclick=function(){
+    var tx=$('chGIn').value.trim();if(!tx){toast('Pehle goal likho');return}
+    var cc=chGet();cc.dayGoals=cc.dayGoals||{};var arr=cc.dayGoals[i]||[];
+    if(chEdit!==null){arr.forEach(function(x){if(x.id===chEdit)x.title=tx});chEdit=null}
+    else arr.push({id:Date.now(),title:tx,done:false});
+    cc.dayGoals[i]=arr;chSave(cc);playOk();drawCh();
+  };
+}
 
 /* ---------- routine ---------- */
 function drawRoutine(){
@@ -806,7 +1016,7 @@ function openSet(k){
 function closeSet(){$('setDetail').style.display='none';$('setGrid').style.display='grid'}
 $('setBack').onclick=function(){closeSet();drawSetGrid()};
 
-/* ---------- App Lock (list Android part se aayegi, sirf icon dikhega) ---------- */
+/* ---------- App Lock: icon + naam ---------- */
 function getApps(){
   try{
     if(window.KRNative&&KRNative.getApps){
@@ -838,20 +1048,20 @@ function drawAppLock(){
     var ic=document.createElement('div');ic.className='aicon';
     if(a.icon){var im=document.createElement('img');im.src='data:image/png;base64,'+a.icon;ic.appendChild(im)}
     else{ic.textContent=(a.label||'?').charAt(0).toUpperCase()}
-    var sp=document.createElement('div');sp.className='sp';
+    var nm=document.createElement('div');nm.className='nm';nm.textContent=a.label||a.pkg;
     var b=document.createElement('button');
     var on=lockOn(a.pkg);
     b.className=on?'lockon':'lockoff';
-    b.textContent=on?'🔒 Lock ON':'🔓 Lock OFF';
+    b.textContent=on?'🔒 ON':'🔓 OFF';
     b.onclick=function(){toggleLock(a.pkg)};
-    r.appendChild(ic);r.appendChild(sp);r.appendChild(b);box.appendChild(r);
+    r.appendChild(ic);r.appendChild(nm);r.appendChild(b);box.appendChild(r);
   });
 }
 
 var SETP={
   naam:function(b){
     var s=loadSet();
-    b.innerHTML='<div class="glass"><input id="cname" placeholder="Aapka naam"><select id="cstart"><option value="dash">Dashboard</option><option value="goals">Goals</option><option value="channel">Channel</option><option value="plan">Plan</option><option value="routine">Routine</option><option value="alarm">Alarm</option></select><button id="sset">Save karo</button><div id="sett" class="st"></div></div>';
+    b.innerHTML='<div class="glass"><input id="cname" placeholder="Aapka naam"><select id="cstart"><option value="dash">Dashboard</option><option value="goals">Goals</option><option value="channel">Channel</option><option value="plan">Plan</option><option value="challenge">Challenge</option><option value="routine">Routine</option><option value="alarm">Alarm</option></select><button id="sset">Save karo</button><div id="sett" class="st"></div></div>';
     $('cname').value=s.name||'';$('cstart').value=s.start||'dash';
     $('sset').onclick=function(){var x=loadSet();x.name=$('cname').value.trim()||x.name;x.start=$('cstart').value;setO('settings',x);applyName();$('sett').textContent='Save ho gaya';playOk()};
   },
@@ -941,13 +1151,13 @@ var SETP={
     b.innerHTML='<div class="glass"><button id="expb">Export banao</button><textarea id="exp" placeholder="Export yahan dikhega. Safe jagah save karo."></textarea><button id="impb" class="ghost">Import karo</button><div id="ist" class="st"></div></div>';
     $('expb').onclick=function(){
       var o={};KEYS.forEach(function(k){o[k]=load(k)});
-      o.settings=loadSet();o.rep=getO('rep');o.prof=getO('prof');o.morn=getO('morn');o.theme=getO('theme');o.locks=getO('locks');
+      o.settings=loadSet();o.rep=getO('rep');o.prof=getO('prof');o.morn=getO('morn');o.theme=getO('theme');o.locks=getO('locks');o.challenge=chGet();
       $('exp').value=JSON.stringify(o);$('ist').textContent='Export ho gaya. Copy karke safe rakho.';
     };
     $('impb').onclick=function(){if(getPin())openLock('verify','Import ke liye PIN daalo',doImport);else doImport()};
   },
   reset:function(b){
-    b.innerHTML='<div class="glass"><input id="rtxt" placeholder="RESET likho"><button id="rbtn" class="del">Sab data delete karo</button><div class="st">PIN aur App Lock reset se nahi jayenge.</div><div id="rst" class="st"></div></div>';
+    b.innerHTML='<div class="glass"><input id="rtxt" placeholder="RESET likho"><button id="rbtn" class="del">Sab data delete karo</button><div class="st">PIN aur App Lock reset se nahi jayenge. Challenge bhi delete hoga.</div><div id="rst" class="st"></div></div>';
     $('rbtn').onclick=function(){
       if($('rtxt').value!=='RESET'){$('rst').textContent='RESET likho';return}
       if(getPin())openLock('verify','Reset ke liye PIN daalo',doReset);else doReset();
@@ -963,6 +1173,7 @@ function doImport(){
   if(!o||typeof o!=='object'){$('ist').textContent='Galat text hai';return}
   KEYS.forEach(function(k){if(Array.isArray(o[k]))save(k,o[k])});
   ['settings','rep','prof','morn','theme','locks'].forEach(function(k){if(o[k]&&typeof o[k]==='object')setO(k,o[k])});
+  if(o.challenge&&typeof o.challenge==='object')chSave(o.challenge);
   $('ist').textContent='Import ho gaya';applyTheme();applyName();applyAll();
 }
 async function doReset(){
@@ -971,7 +1182,8 @@ async function doReset(){
   var rids=[];try{rids=JSON.parse(localStorage.getItem('repIds')||'[]')}catch(e){}
   await cancelIds(rids);
   KEYS.forEach(function(k){localStorage.removeItem(k)});
-  ['settings','rep','prof','morn','morIds','repIds','alarmSeq','lockDay','theme'].forEach(function(k){localStorage.removeItem(k)});
+  ['settings','rep','prof','morn','morIds','repIds','alarmSeq','lockDay','theme','challenge'].forEach(function(k){localStorage.removeItem(k)});
+  chOpen=-1;chEdit=null;
   applyTheme();
   $('rtxt').value='';$('rst').textContent='Sab data delete ho gaya';
   $('setup').style.display='flex';
@@ -983,4 +1195,4 @@ show('dash',0);
 boot();
 </script>
 </body>
-      </html>
+</html>
